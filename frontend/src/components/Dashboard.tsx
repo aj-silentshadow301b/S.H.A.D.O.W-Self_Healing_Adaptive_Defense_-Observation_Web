@@ -84,9 +84,24 @@ export function Dashboard({
             </div>
           ))}
         </dl>
+        {analysis && findings.length > 0 && (
+          <div className="dashboard-outcomes" aria-hidden="true">
+            {metrics
+              .slice(1)
+              .map(({ label, value, tone }) =>
+                value > 0 ? (
+                  <span
+                    key={label}
+                    className={tone}
+                    style={{ flexGrow: value }}
+                  />
+                ) : null,
+              )}
+          </div>
+        )}
       </section>
 
-      <div className="work-grid dashboard-grid">
+      <div className="work-grid">
         <section
           className="card dashboard-panel"
           aria-labelledby="latest-inspection"

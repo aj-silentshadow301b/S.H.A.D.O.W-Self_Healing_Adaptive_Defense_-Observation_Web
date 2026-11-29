@@ -84,6 +84,10 @@ export default function App() {
     "checking",
   );
   const input = useRef<HTMLInputElement>(null);
+  const workspace = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
 
   function loadBook() {
     setBookError("");
@@ -126,11 +130,37 @@ export default function App() {
   useEffect(() => {
     document.title = headings[view] + " · S.H.A.D.O.W.";
   }, [view]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const content = workspace.current;
+    if (content) content.inert = true;
+    menuClose.current?.focus();
+
+    const desktop = window.matchMedia("(min-width: 701px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenu(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      if (content) content.inert = false;
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
+  }, [menu]);
+
+  function closeMenu() {
+    setMenu(false);
+    window.requestAnimationFrame(() => menuTrigger.current?.focus());
+  }
+
   function navigate(next: View) {
     setView(next);
     window.location.hash = next;
     setMenu(false);
     window.scrollTo(0, 0);
+    window.requestAnimationFrame(() =>
+      main.current?.focus({ preventScroll: true }),
+    );
   }
   function openRecovery() {
     setMenu(false);
@@ -174,19 +204,29 @@ export default function App() {
         className="skip"
         onClick={(event) => {
           event.preventDefault();
-          document.getElementById("main")?.focus();
+          main.current?.focus();
         }}
       >
         Skip to workspace
       </a>
       {menu && (
         <button
-          aria-label="Close navigation"
+          aria-hidden="true"
+          tabIndex={-1}
           className="scrim"
-          onClick={() => setMenu(false)}
+          onClick={closeMenu}
         />
       )}
-      <aside className={"sidebar " + (menu ? "is-open" : "")}>
+      <aside
+        id="workspace-navigation"
+        className={"sidebar " + (menu ? "is-open" : "")}
+        onKeyDown={(event) => {
+          if (menu && event.key === "Escape") {
+            event.preventDefault();
+            closeMenu();
+          }
+        }}
+      >
         <a
           className="brand"
           href="#dashboard"
@@ -200,8 +240,9 @@ export default function App() {
         </a>
         <button
           className="mobile-close icon-button"
+          ref={menuClose}
           aria-label="Close menu"
-          onClick={() => setMenu(false)}
+          onClick={closeMenu}
         >
           <X />
         </button>
@@ -242,12 +283,14 @@ export default function App() {
           </div>
         </div>
       </aside>
-      <div className="workspace">
+      <div className="workspace" ref={workspace}>
         <header className="topbar">
           <button
             className="mobile-menu icon-button"
+            ref={menuTrigger}
             aria-label="Open navigation"
             aria-expanded={menu}
+            aria-controls="workspace-navigation"
             onClick={() => setMenu(true)}
           >
             <Menu size={19} />
@@ -258,8 +301,8 @@ export default function App() {
             <ChevronRight size={13} />
             <strong>{headings[view]}</strong>
           </div>
-          <span className={"health " + health}>
-            <i />
+          <span className={"health " + health} role="status">
+            <i aria-hidden="true" />
             {health === "online"
               ? "Engine online"
               : health === "checking"
@@ -267,7 +310,7 @@ export default function App() {
                 : "Engine offline"}
           </span>
         </header>
-        <main id="main" tabIndex={-1}>
+        <main id="main" tabIndex={-1} ref={main}>
           {view === "dashboard" ? (
             <Dashboard
               analysis={analysis}
@@ -288,9 +331,8 @@ export default function App() {
                   </span>
                   <h1>Link analyzer</h1>
                   <p>
-                    Inspect suspicious URLs with seven local checks.
-                    <br className="desktop-only" /> See the evidence before you
-                    open a link.
+                    Run seven checks on a suspicious URL without opening the
+                    link. Review the evidence behind each result.
                   </p>
                 </div>
               </section>

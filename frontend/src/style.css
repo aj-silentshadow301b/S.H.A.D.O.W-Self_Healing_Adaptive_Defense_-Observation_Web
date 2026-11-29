@@ -2,11 +2,11 @@
 :root {
   color-scheme: dark;
   --bg: #0b0b0f;
-  --panel: #131318;
-  --line: #2b2933;
+  --panel: #15141c;
+  --line: #34303f;
   --light: #f3f1f7;
-  --soft: #b0abb9;
-  --muted: #9892a3;
+  --soft: #c6c0d1;
+  --muted: #ada5bb;
   --purple: #bd94fa;
   --accent: #ae77f1;
   --green: #7bd5b3;
@@ -91,6 +91,7 @@ code,
   position: sticky;
   top: 0;
   height: 100dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   z-index: 4;
@@ -211,6 +212,12 @@ nav [aria-current="page"]::before {
 .workspace {
   flex: 1;
   min-width: 0;
+  background: radial-gradient(
+      ellipse at 48% -12%,
+      #251633 0%,
+      transparent 560px
+    )
+    var(--bg);
 }
 .topbar {
   height: 61px;
@@ -219,7 +226,10 @@ nav [aria-current="page"]::before {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(20px, 3.3vw, 56px);
-  background: #101014;
+  background: #101014e8;
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 .crumb,
 .health,
@@ -286,19 +296,18 @@ main {
 .hero {
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid #4a325d;
+  border: 1px solid #573c6a;
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 208px;
-  border-radius: 12px;
-  background: linear-gradient(
-    103deg,
-    #22172f 0%,
-    #191222 44%,
-    #1c1329 75%,
-    #21132e 100%
-  );
+  min-height: 222px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 78% 54%, #43245f 0%, transparent 57%),
+    linear-gradient(105deg, #251833, #18121f 52%, #291735);
+  box-shadow:
+    0 12px 30px #07040f4d,
+    inset 0 1px #dcc3f315;
 }
 .hero-grid {
   position: absolute;
@@ -324,7 +333,7 @@ main {
   pointer-events: none;
 }
 .hero-copy {
-  padding: 28px 30px;
+  padding: 30px clamp(22px, 3.6vw, 46px);
   position: relative;
   z-index: 1;
 }
@@ -355,8 +364,9 @@ h1 {
 }
 .hero p,
 .page-head > p {
-  color: #c0b6c9;
-  font-size: 0.97rem;
+  max-width: 36ch;
+  color: #d0c5dd;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .hero-eye {
@@ -423,9 +433,10 @@ h1 {
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 13px;
   min-width: 0;
   overflow: hidden;
+  box-shadow: inset 0 1px #e8ceff0a;
 }
 .card-heading {
   display: flex;
@@ -485,7 +496,7 @@ h1 {
 .field-label {
   display: block;
   color: #c9c2d1;
-  font-size: 0.71rem;
+  font-size: 0.82rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
   margin-bottom: 8px;
@@ -516,12 +527,12 @@ input[type="text"] {
   min-width: 0;
   background: transparent;
   border: 0;
-  font: 0.82rem var(--mono);
-  height: 42px;
+  font: 1rem var(--mono);
+  height: 46px;
   outline: 0;
 }
 input::placeholder {
-  color: #867f90;
+  color: #a49ab1;
 }
 .primary,
 .secondary,
@@ -535,11 +546,11 @@ input::placeholder {
   font-weight: 620;
   line-height: 1.2;
   padding: 0 14px;
-  min-height: 42px;
+  min-height: 44px;
   white-space: nowrap;
 }
 .primary {
-  background: #b68aee;
+  background: linear-gradient(155deg, #d2b4ff 5%, #b988f5 100%);
   color: #1c1028;
   border: 1px solid #c79df7;
   box-shadow: inset 0 1px #e2c4ff42;
@@ -575,9 +586,10 @@ input::placeholder {
   border: 1px solid #38333f;
   color: #c4bacf;
   background: #201b26;
-  font: 0.72rem var(--mono);
-  border-radius: 4px;
-  padding: 3px 7px;
+  font: 0.78rem var(--mono);
+  min-height: 32px;
+  border-radius: 6px;
+  padding: 4px 9px;
 }
 .samples button:hover,
 .filter-row button:hover {
@@ -586,7 +598,7 @@ input::placeholder {
 }
 .privacy {
   gap: 7px;
-  font-size: 0.77rem;
+  font-size: 0.83rem;
   line-height: 1.45;
   color: #a09aa9;
   border-top: 1px solid var(--line);
@@ -612,7 +624,7 @@ input::placeholder {
 }
 .recovery-action {
   padding: 0;
-  min-height: 26px;
+  min-height: 44px;
   white-space: normal;
   justify-content: flex-start;
   color: #9adfc0;
@@ -779,6 +791,31 @@ input::placeholder {
 .dashboard-metric dd {
   margin: 10px 0 0;
   font: 600 1.65rem / 1.25 var(--mono);
+}
+
+.dashboard-outcomes {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.dashboard-outcomes span {
+  flex-basis: 0;
+}
+
+.dashboard-outcomes .warning {
+  background: #f5c782;
+}
+
+.dashboard-outcomes .pass {
+  background: #99e0bd;
+}
+
+.dashboard-outcomes .unknown {
+  background: #c8baf9;
 }
 
 .dashboard-panel .card-heading {
@@ -1295,10 +1332,18 @@ progress::-webkit-progress-value {
     position: fixed;
     width: 228px;
     left: -250px;
-    transition: left 0.18s;
+    visibility: hidden;
+    transition:
+      left 0.18s,
+      visibility 0s 0.18s;
   }
   .sidebar.is-open {
     left: 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .shell:has(.sidebar.is-open) .skip {
+    visibility: hidden;
   }
   .mobile-close {
     position: absolute;
@@ -1308,7 +1353,13 @@ progress::-webkit-progress-value {
   }
   .mobile-menu {
     display: flex;
-    margin-right: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: 4px;
+  }
+  .mobile-close {
+    min-width: 44px;
+    min-height: 44px;
   }
   .scrim {
     display: block;
@@ -1335,24 +1386,26 @@ progress::-webkit-progress-value {
     padding: 17px 15px 24px;
   }
   .hero {
-    min-height: 175px;
+    min-height: auto;
+    flex-direction: column;
+    align-items: stretch;
   }
   .hero-copy {
-    padding: 20px;
+    order: -1;
+    padding: 20px 20px 0;
   }
   .hero-eye {
-    right: -6%;
-    width: 49%;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(116px, 28vw, 155px);
   }
   .hero h1 {
     font-size: 2.65rem;
   }
   .hero p {
-    max-width: 32ch;
-    font-size: 0.86rem;
-  }
-  .desktop-only {
-    display: none;
+    max-width: 37ch;
+    font-size: 0.94rem;
   }
   .work-grid {
     margin: 14px 0;
@@ -1383,25 +1436,6 @@ progress::-webkit-progress-value {
   }
 }
 @media (max-width: 470px) {
-  .hero {
-    min-height: 178px;
-  }
-  .hero-eye {
-    width: 53%;
-    right: -11%;
-    opacity: 0.65;
-  }
-  .hero::after {
-    background: linear-gradient(
-      90deg,
-      #21162b 6%,
-      #21162b99 55%,
-      transparent 95%
-    );
-  }
-  .hero p {
-    max-width: 26ch;
-  }
   .hero h1 {
     font-size: 2.45rem;
   }
@@ -1416,6 +1450,10 @@ progress::-webkit-progress-value {
   }
   .samples {
     row-gap: 8px;
+  }
+  .samples button,
+  .filter-row button {
+    min-height: 40px;
   }
   .samples span {
     width: 100%;
@@ -1453,6 +1491,14 @@ progress::-webkit-progress-value {
   }
   .facts {
     display: block;
+  }
+  .finding-row summary {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .rule-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .facts dt {
     margin-top: 8px;

@@ -58,13 +58,22 @@ test("inspect a link, confirm a recovery step, and export matching evidence", as
   await page.getByRole("checkbox", { name: /Close the page/ }).check();
   await page.getByRole("button", { name: "Close recovery guide" }).click();
   const mobileMenu = page.getByRole("button", { name: "Open navigation" });
-  if (await mobileMenu.isVisible()) await mobileMenu.click();
+  if (await mobileMenu.isVisible()) {
+    const closeMenu = page.getByRole("button", { name: "Close menu" });
+    await mobileMenu.click();
+    await expect(closeMenu).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(mobileMenu).toBeFocused();
+    await expect(mobileMenu).toHaveAttribute("aria-expanded", "false");
+    await mobileMenu.click();
+  }
   await page.getByRole("link", { name: "Dashboard", exact: true }).click();
   await expect(page.getByText("1 of 6 steps confirmed")).toBeVisible();
   await expect(
     page.locator(".dashboard-metric").filter({ hasText: "Inconclusive" }),
   ).toContainText("1");
   await expect(page.locator(".dashboard-artifact")).toHaveText(result.artifact);
+  await expect(page.locator(".dashboard-outcomes .unknown")).toBeVisible();
   await page.getByRole("button", { name: "View evidence report" }).click();
   await expect(page.locator(".report")).toContainText(result.artifact);
   await expect(page.locator(".report")).not.toContainText("private-query");
