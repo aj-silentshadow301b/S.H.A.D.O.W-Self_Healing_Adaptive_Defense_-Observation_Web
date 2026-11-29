@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const centerX = 285;
 const centerY = 110;
@@ -108,7 +108,7 @@ const ticks = Array.from({ length: 60 }, (_, index) => {
 }).join(" ");
 const quadrants = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
 
-export function Eye() {
+function EyeArtwork() {
   const id = useId();
   const glow = `${id}-glow`;
   const lens = `${id}-lens`;
@@ -119,6 +119,8 @@ export function Eye() {
         <svg
           viewBox="0 0 520 220"
           focusable="false"
+          shapeRendering="geometricPrecision"
+          textRendering="geometricPrecision"
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
@@ -188,7 +190,7 @@ export function Eye() {
                   <path
                     key={path}
                     d={path}
-                    strokeOpacity={0.15 + 0.58 * edge ** 2}
+                    strokeOpacity={0.2 + 0.62 * edge ** 2}
                     strokeWidth={edge === 1 ? 1.5 : 0.65}
                   />
                 );
@@ -197,7 +199,7 @@ export function Eye() {
             <path
               d={meshColumns}
               stroke="#c085ff"
-              strokeOpacity=".34"
+              strokeOpacity=".46"
               strokeWidth=".65"
             />
           </g>
@@ -207,8 +209,8 @@ export function Eye() {
               <path
                 key={layer}
                 d={path}
-                strokeWidth={0.38 + layer * 0.074}
-                strokeOpacity={0.16 + layer * 0.071}
+                strokeWidth={0.46 + layer * 0.08}
+                strokeOpacity={0.22 + layer * 0.08}
               />
             ))}
           </g>
@@ -300,5 +302,75 @@ export function Eye() {
         <div className="hero-eye-sweep" />
       </div>
     </div>
+  );
+}
+
+export function Eye() {
+  const [zoomed, setZoomed] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    return () => {
+      if (element.open) element.close();
+    };
+  }, [zoomed]);
+
+  return (
+    <>
+      <div className="hero-eye">
+        <button
+          type="button"
+          className="hero-eye-trigger"
+          aria-label="Expand the cyber eye illustration"
+          title="Expand eye detail"
+          onClick={() => setZoomed(true)}
+        >
+          <span className="hero-eye-art">
+            <EyeArtwork />
+          </span>
+        </button>
+      </div>
+      {zoomed && (
+        <dialog
+          ref={dialog}
+          className="eye-dialog"
+          aria-labelledby="eye-dialog-title"
+          onCancel={() => setZoomed(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setZoomed(false);
+          }}
+        >
+          <section className="eye-dialog-panel">
+            <header className="eye-dialog-header">
+              <div>
+                <span className="module-tag">SHADOW OPTIC / VECTOR FEED</span>
+                <h2 id="eye-dialog-title">High detail eye view</h2>
+              </div>
+              <button
+                type="button"
+                className="eye-dialog-close"
+                aria-label="Close high detail eye view"
+                onClick={() => setZoomed(false)}
+                autoFocus
+              >
+                ×
+              </button>
+            </header>
+            <div className="eye-dialog-art">
+              <div className="hero-eye-art">
+                <EyeArtwork />
+              </div>
+            </div>
+            <p className="eye-dialog-note">
+              Live vector rendering · detail stays sharp as you zoom
+            </p>
+          </section>
+        </dialog>
+      )}
+    </>
   );
 }
