@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 
 const centerX = 285;
 const centerY = 110;
@@ -306,71 +306,11 @@ function EyeArtwork() {
 }
 
 export function Eye() {
-  const [zoomed, setZoomed] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    if (!zoomed) return;
-    const element = dialog.current;
-    if (!element) return;
-    element.showModal();
-    return () => {
-      if (element.open) element.close();
-    };
-  }, [zoomed]);
-
   return (
-    <>
-      <div className="hero-eye">
-        <button
-          type="button"
-          className="hero-eye-trigger"
-          aria-label="Expand the cyber eye illustration"
-          title="Expand eye detail"
-          onClick={() => setZoomed(true)}
-        >
-          <span className="hero-eye-art">
-            <EyeArtwork />
-          </span>
-        </button>
+    <div className="hero-eye" aria-hidden="true">
+      <div className="hero-eye-art">
+        <EyeArtwork />
       </div>
-      {zoomed && (
-        <dialog
-          ref={dialog}
-          className="eye-dialog"
-          aria-labelledby="eye-dialog-title"
-          onCancel={() => setZoomed(false)}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setZoomed(false);
-          }}
-        >
-          <section className="eye-dialog-panel">
-            <header className="eye-dialog-header">
-              <div>
-                <span className="module-tag">SHADOW OPTIC / VECTOR FEED</span>
-                <h2 id="eye-dialog-title">High detail eye view</h2>
-              </div>
-              <button
-                type="button"
-                className="eye-dialog-close"
-                aria-label="Close high detail eye view"
-                onClick={() => setZoomed(false)}
-                autoFocus
-              >
-                ×
-              </button>
-            </header>
-            <div className="eye-dialog-art">
-              <div className="hero-eye-art">
-                <EyeArtwork />
-              </div>
-            </div>
-            <p className="eye-dialog-note">
-              Live vector rendering · detail stays sharp as you zoom
-            </p>
-          </section>
-        </dialog>
-      )}
-    </>
+    </div>
   );
 }

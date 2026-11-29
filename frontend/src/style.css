@@ -375,31 +375,11 @@ h1 {
   position: absolute;
   right: 1%;
   top: -2%;
-  z-index: 0;
+  z-index: -1;
   display: grid;
   place-items: center;
   container-type: size;
-}
-
-.hero-eye-trigger {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  cursor: zoom-in;
-}
-
-.hero-eye-trigger:focus-visible {
-  outline-offset: -5px;
-}
-
-.hero-eye-trigger:hover .hero-eye-art,
-.hero-eye-trigger:focus-visible .hero-eye-art {
-  filter: brightness(1.18) saturate(1.12);
+  pointer-events: none;
 }
 
 .hero-eye-art {
@@ -413,83 +393,6 @@ h1 {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.eye-dialog {
-  width: min(980px, calc(100% - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 32px);
-  padding: 0;
-  overflow: auto;
-  color: var(--light);
-  background: transparent;
-  border: 0;
-}
-
-.eye-dialog::backdrop {
-  background: #050409e8;
-  backdrop-filter: blur(8px);
-}
-
-.eye-dialog-panel {
-  overflow: hidden;
-  border: 1px solid #72508f;
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse at 50% 50%, #38204f 0%, transparent 66%),
-    #100e16;
-  box-shadow: 0 24px 90px #000b, inset 0 1px #e3c7ff1c;
-}
-
-.eye-dialog-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 26px 4px;
-}
-
-.eye-dialog-header h2 {
-  margin-top: 11px;
-  font-size: clamp(1.3rem, 3vw, 1.8rem);
-  letter-spacing: -0.04em;
-}
-
-.eye-dialog-close {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #554565;
-  border-radius: 9px;
-  color: #eee3fb;
-  background: #21192a;
-  font-size: 1.8rem;
-  line-height: 1;
-}
-
-.eye-dialog-close:hover {
-  background: #352343;
-}
-
-.eye-dialog-art {
-  width: min(900px, calc(100% - 40px));
-  margin: 0 auto;
-  padding: 18px 0 4px;
-}
-
-.eye-dialog-art .hero-eye-art {
-  width: 100%;
-  filter: drop-shadow(0 0 20px #ae77f136);
-}
-
-.eye-dialog-note {
-  padding: 8px 26px 22px;
-  color: #bbb0c8;
-  font: 0.78rem var(--mono);
-  text-align: center;
-  letter-spacing: 0.04em;
 }
 
 .hero-eye-sweep {
@@ -1497,16 +1400,6 @@ progress::-webkit-progress-value {
     inset: auto;
     width: 100%;
     height: clamp(116px, 28vw, 155px);
-  }
-  .eye-dialog-header {
-    padding: 17px 16px 3px;
-  }
-  .eye-dialog-art {
-    width: calc(100% - 20px);
-  }
-  .eye-dialog-note {
-    padding: 8px 14px 17px;
-    font-size: 0.68rem;
   }
   .hero h1 {
     font-size: 2.65rem;
