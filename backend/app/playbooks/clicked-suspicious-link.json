@@ -1,0 +1,57 @@
+{
+  "id": "clicked-suspicious-link",
+  "title": "I clicked a suspicious link",
+  "version": "1.0",
+  "review_status": "Official guidance checked. Team sign-off pending.",
+  "reviewed_by": null,
+  "reviewed_on": null,
+  "sources": [
+    {
+      "title": "FTC · Recognizing and avoiding phishing",
+      "url": "https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams"
+    },
+    {
+      "title": "FTC · Recovering an account",
+      "url": "https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account"
+    }
+  ],
+  "steps": [
+    {
+      "id": "close",
+      "title": "Close the page",
+      "text": "Stop interacting with the page or message. Open the service independently if you need to contact it.",
+      "confirm": true
+    },
+    {
+      "id": "download",
+      "title": "Check your downloads",
+      "text": "Leave unexpected downloads unopened. If you suspect a download, update your security software and run a device scan.",
+      "confirm": true
+    },
+    {
+      "id": "password",
+      "title": "Protect exposed passwords",
+      "text": "If you entered a password, visit the service through a trusted address and change it. Change reused passwords on other accounts too.",
+      "confirm": true
+    },
+    {
+      "id": "mfa",
+      "title": "Enable multi-factor authentication",
+      "text": "Use the official account settings to add a second sign-in factor where available.",
+      "confirm": true
+    },
+    {
+      "id": "sessions",
+      "title": "Review signed-in devices",
+      "text": "Check account sessions and sign out unfamiliar devices. If your account was taken over, sign out all sessions after recovering it.",
+      "confirm": true
+    },
+    {
+      "id": "report",
+      "title": "Report the message",
+      "text": "Use the service’s official phishing-reporting channel. Reach the service through its known website or app.",
+      "confirm": true
+    }
+  ],
+  "escalate": "If you shared financial details or lost money, contact your bank immediately using the number on your card or its official app."
+}

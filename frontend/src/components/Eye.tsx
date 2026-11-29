@@ -1,0 +1,195 @@
+import { useEffect, useRef } from "react";
+
+// A deterministic wireframe illustration of the inspection module. No telemetry.
+function drawEye(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const c = ctx;
+  const w = 520,
+    h = 220;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  c.scale(ratio, ratio);
+  const cx = 285,
+    cy = 110,
+    rx = 158,
+    ry = 66;
+  let seed = 1841;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const glow = c.createRadialGradient(cx, cy, 5, cx, cy, 210);
+  glow.addColorStop(0, "rgba(121,48,230,.29)");
+  glow.addColorStop(1, "rgba(96,40,150,0)");
+  c.fillStyle = glow;
+  c.fillRect(0, 0, w, h);
+  const stroke = (points: number[][], color: string, width = 1) => {
+    c.beginPath();
+    points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  };
+  const ellipse = (
+    x: number,
+    y: number,
+    a: number,
+    b: number,
+    color: string,
+    width = 1,
+    start = 0,
+    end = 2 * Math.PI,
+  ) => {
+    c.beginPath();
+    c.ellipse(x, y, a, b, 0, start, end);
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  };
+  c.setLineDash([3, 7]);
+  stroke(
+    [
+      [38, cy],
+      [505, cy],
+    ],
+    "rgba(176,114,253,.4)",
+  );
+  stroke(
+    [
+      [cx, 6],
+      [cx, h - 7],
+    ],
+    "rgba(176,114,253,.28)",
+  );
+  ellipse(cx, cy, 100, 100, "rgba(168,109,244,.22)");
+  c.setLineDash([]);
+  // Project intersecting latitude and longitude curves onto an almond-shaped shell.
+  const project = (u: number, v: number) => {
+    const s = Math.sin(Math.PI * u);
+    return [
+      cx + (u - 0.5) * 2 * rx,
+      cy +
+        (v * 2 - 1) * ry * Math.pow(s, 1.16) +
+        9 * Math.sin(2 * Math.PI * u) * s,
+    ];
+  };
+  for (let j = 0; j <= 24; j++) {
+    const points = Array.from({ length: 105 }, (_, i) =>
+      project(i / 104, j / 24),
+    );
+    const edge = Math.pow(Math.abs(j / 12 - 1), 2);
+    stroke(
+      points,
+      "rgba(181,103,255," + (0.14 + 0.59 * edge) + ")",
+      j === 0 || j === 24 ? 1.5 : 0.65,
+    );
+  }
+  for (let k = 1; k < 80; k++) {
+    const u = k / 80;
+    const points = Array.from({ length: 39 }, (_, i) => {
+      const v = i / 38;
+      return project(
+        u + 0.042 * Math.sin(Math.PI * v) * Math.sin(2 * Math.PI * u),
+        v,
+      );
+    });
+    stroke(points, "rgba(192,133,255,.34)", 0.65);
+  }
+  const iris = c.createRadialGradient(cx, cy, 0, cx, cy, 64);
+  iris.addColorStop(0, "#080710");
+  iris.addColorStop(0.34, "#1d0b38");
+  iris.addColorStop(0.4, "#8d51cf");
+  iris.addColorStop(0.48, "#321153");
+  iris.addColorStop(0.78, "#542682");
+  iris.addColorStop(0.92, "#271237");
+  iris.addColorStop(1, "#090713");
+  c.beginPath();
+  c.arc(cx, cy, 62, 0, Math.PI * 2);
+  c.fillStyle = iris;
+  c.fill();
+  for (let i = 0; i < 570; i++) {
+    const angle = random() * Math.PI * 2,
+      twist = (random() - 0.5) * 0.17;
+    const inner = 21 + random() * 11,
+      outer = 45 + random() * 16;
+    const pts = Array.from({ length: 12 }, (_, j) => {
+      const t = j / 11,
+        r = inner + (outer - inner) * t;
+      const a =
+        angle + twist * Math.sin(t * Math.PI) + (random() - 0.5) * 0.019;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    });
+    stroke(
+      pts,
+      "rgba(203,146,255," + (0.1 + random() * 0.63) + ")",
+      0.35 + random() * 0.55,
+    );
+  }
+  for (let j = 0; j < 6; j++)
+    ellipse(
+      cx,
+      cy,
+      58 + j * 1.3,
+      58 + j * 1.3,
+      "rgba(197,121,255," + (0.18 + j * 0.06) + ")",
+      0.65,
+    );
+  ellipse(cx, cy, 22, 22, "#cd8dff", 1.25);
+  c.beginPath();
+  c.arc(cx - 6, cy - 8, 3, 0, 2 * Math.PI);
+  c.fillStyle = "#d9afff";
+  c.fill();
+  for (let j = 0; j < 60; j++) {
+    const a = (j * Math.PI) / 30,
+      r = 71 + (j % 5 === 0 ? 5 : 2);
+    stroke(
+      [
+        [cx + 70 * Math.cos(a), cy + 70 * Math.sin(a)],
+        [cx + r * Math.cos(a), cy + r * Math.sin(a)],
+      ],
+      "rgba(196,137,255,.58)",
+      0.8,
+    );
+  }
+  for (const [x, y, sx, sy] of [
+    [102, 30, 1, 1],
+    [470, 30, -1, 1],
+    [102, 189, 1, -1],
+    [470, 189, -1, -1],
+  ]) {
+    stroke(
+      [
+        [x + sx * 13, y],
+        [x, y],
+        [x, y + sy * 12],
+      ],
+      "rgba(185,134,240,.65)",
+      1,
+    );
+  }
+  for (const x of [73, 489]) {
+    stroke(
+      [
+        [x - 3, cy],
+        [x + 3, cy],
+      ],
+      "#a576cc",
+    );
+    stroke(
+      [
+        [x, cy - 3],
+        [x, cy + 3],
+      ],
+      "#a576cc",
+    );
+  }
+}
+export function Eye() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (ref.current) drawEye(ref.current);
+  }, []);
+  return <canvas className="hero-eye" ref={ref} aria-hidden="true" />;
+}
