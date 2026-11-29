@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-// A deterministic wireframe illustration of the inspection module. No telemetry.
+// Draw the fixed illustration once. CSS animates the scanner overlay.
 function drawEye(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -48,6 +48,72 @@ function drawEye(canvas: HTMLCanvasElement) {
     c.lineWidth = width;
     c.stroke();
   };
+
+  const pad = (x: number, y: number, color: string) => {
+    c.beginPath();
+    c.arc(x, y, 2.7, 0, 2 * Math.PI);
+    c.fillStyle = "#160f29";
+    c.fill();
+    c.strokeStyle = color;
+    c.lineWidth = 1.15;
+    c.stroke();
+  };
+  const circuitTraces = [
+    [
+      [186, 43],
+      [163, 43],
+      [145, 25],
+      [77, 25],
+    ],
+    [
+      [159, 66],
+      [125, 66],
+      [110, 51],
+      [52, 51],
+    ],
+    [
+      [140, 89],
+      [103, 89],
+      [92, 78],
+      [81, 78],
+    ],
+    [
+      [142, 131],
+      [104, 131],
+      [92, 143],
+      [53, 143],
+    ],
+    [
+      [165, 155],
+      [135, 155],
+      [116, 174],
+      [72, 174],
+    ],
+    [
+      [210, 170],
+      [182, 170],
+      [158, 194],
+      [108, 194],
+    ],
+  ];
+  const circuitColors = ["#bc8cff", "#70dff1", "#9f7cdd"];
+  for (const direction of [-1, 1]) {
+    circuitTraces.forEach((trace, index) => {
+      const points = trace.map(([x, y]) => [
+        direction < 0 ? x : 2 * cx - x - 27,
+        direction < 0 ? y : h - y,
+      ]);
+      const color = circuitColors[index % circuitColors.length];
+      c.globalAlpha = 0.2;
+      stroke(points, color, 4);
+      c.globalAlpha = 0.77;
+      stroke(points, color, 0.9);
+      const [start, , , terminal] = points;
+      pad(start[0], start[1], color);
+      pad(terminal[0], terminal[1], color);
+    });
+  }
+  c.globalAlpha = 1;
   c.setLineDash([3, 7]);
   stroke(
     [
@@ -153,6 +219,36 @@ function drawEye(canvas: HTMLCanvasElement) {
       0.8,
     );
   }
+  for (let quadrant = 0; quadrant < 4; quadrant++) {
+    const angle = (quadrant * Math.PI) / 2;
+    ellipse(cx, cy, 83, 83, "#8beaff", 1.5, angle + 0.18, angle + 0.45);
+    ellipse(cx, cy, 86, 86, "#b888f6", 0.8, angle + 0.47, angle + 1.19);
+    ellipse(cx, cy, 48, 48, "#c6afff", 0.8, angle + 0.44, angle + 0.76);
+    const tick = angle + Math.PI / 4;
+    const x = cx + 94 * Math.cos(tick);
+    const y = cy + 94 * Math.sin(tick);
+    pad(x, y, "#89d7f6");
+  }
+
+  // A geometric aperture and corner brackets keep the pupil readable at small sizes.
+  const aperture = Array.from({ length: 7 }, (_, index) => {
+    const angle = (index * Math.PI) / 3 - Math.PI / 2;
+    return [cx + 16 * Math.cos(angle), cy + 16 * Math.sin(angle)];
+  });
+  stroke(aperture, "rgba(141,233,255,.84)", 1.2);
+  for (const x of [-1, 1]) {
+    for (const y of [-1, 1]) {
+      stroke(
+        [
+          [cx + x * 17, cy + y * 27],
+          [cx + x * 27, cy + y * 27],
+          [cx + x * 27, cy + y * 17],
+        ],
+        "#e0bcff",
+        1.45,
+      );
+    }
+  }
   for (const [x, y, sx, sy] of [
     [102, 30, 1, 1],
     [470, 30, -1, 1],
@@ -191,5 +287,12 @@ export function Eye() {
   useEffect(() => {
     if (ref.current) drawEye(ref.current);
   }, []);
-  return <canvas className="hero-eye" ref={ref} aria-hidden="true" />;
+  return (
+    <div className="hero-eye" aria-hidden="true">
+      <div className="hero-eye-art">
+        <canvas ref={ref} width={520} height={220} />
+        <div className="hero-eye-sweep" />
+      </div>
+    </div>
+  );
 }

@@ -362,11 +362,57 @@ h1 {
 .hero-eye {
   height: 105%;
   width: 51%;
-  object-fit: contain;
   position: absolute;
   right: 1%;
   top: -2%;
   z-index: -1;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  pointer-events: none;
+}
+
+.hero-eye-art {
+  position: relative;
+  width: min(100cqw, 236.36cqh);
+  aspect-ratio: 26 / 11;
+}
+
+.hero-eye-art canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-eye-sweep {
+  position: absolute;
+  left: 54.8077%;
+  top: 50%;
+  width: 34.6%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    transparent 0deg 285deg,
+    #8d5fff00 287deg,
+    #9963ff55 348deg,
+    #8df4ffda 359deg,
+    transparent 360deg
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 80%,
+    #000 96%,
+    transparent 100%
+  );
+  animation: eye-sweep 9s linear infinite;
+}
+
+@keyframes eye-sweep {
+  to {
+    transform: rotate(1turn);
+  }
 }
 .work-grid {
   display: grid;
