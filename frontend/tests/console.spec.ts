@@ -25,6 +25,9 @@ test("inspect a link, confirm a recovery step, and export matching evidence", as
     ),
   ).toBe(true);
   await page.getByRole("button", { name: "Open link analyzer" }).click();
+  const eye = page.locator(".hero-eye-art > svg");
+  await expect(eye).toHaveAttribute("viewBox", "0 0 520 220");
+  await expect(eye.locator("text")).toHaveText(["0xA7", "{01}", "101"]);
   await expect(page.getByText("Awaiting analysis")).toBeVisible();
   expect(
     await page.evaluate(
