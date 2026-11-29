@@ -1,3 +1,5 @@
+name: shadow-console
+
 services:
   api:
     build: ./backend
