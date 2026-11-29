@@ -628,6 +628,20 @@ input::placeholder {
   margin-top: 4px;
   color: #9e96a9;
 }
+.creator-credit {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding: 14px 2px 0;
+  color: var(--soft);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.creator-credit strong {
+  color: var(--light);
+  font-weight: 600;
+}
+
 .bottom-note {
   gap: 9px;
   margin: 17px 2px 0;

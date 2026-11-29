@@ -441,6 +441,9 @@ export default function App() {
               />
             </>
           )}
+          <footer className="creator-credit">
+            Created by <strong>ALWINJO (SILENT-SHADOW)</strong>
+          </footer>
         </main>
       </div>
       {recovery && (
