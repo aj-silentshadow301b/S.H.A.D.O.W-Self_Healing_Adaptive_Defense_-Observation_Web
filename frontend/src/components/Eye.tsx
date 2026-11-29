@@ -203,10 +203,6 @@ function drawEye(canvas: HTMLCanvasElement) {
       0.65,
     );
   ellipse(cx, cy, 22, 22, "#cd8dff", 1.25);
-  c.beginPath();
-  c.arc(cx - 6, cy - 8, 3, 0, 2 * Math.PI);
-  c.fillStyle = "#d9afff";
-  c.fill();
   for (let j = 0; j < 60; j++) {
     const a = (j * Math.PI) / 30,
       r = 71 + (j % 5 === 0 ? 5 : 2);
@@ -230,12 +226,56 @@ function drawEye(canvas: HTMLCanvasElement) {
     pad(x, y, "#89d7f6");
   }
 
-  // A geometric aperture and corner brackets keep the pupil readable at small sizes.
-  const aperture = Array.from({ length: 7 }, (_, index) => {
+  // Inset a small code display in the hexagonal pupil.
+  const aperture = Array.from({ length: 6 }, (_, index) => {
     const angle = (index * Math.PI) / 3 - Math.PI / 2;
-    return [cx + 16 * Math.cos(angle), cy + 16 * Math.sin(angle)];
+    return [cx + 19 * Math.cos(angle), cy + 19 * Math.sin(angle)];
   });
-  stroke(aperture, "rgba(141,233,255,.84)", 1.2);
+  c.save();
+  c.beginPath();
+  c.moveTo(aperture[0][0], aperture[0][1]);
+  for (const [x, y] of aperture.slice(1)) c.lineTo(x, y);
+  c.closePath();
+  const pupil = c.createLinearGradient(cx, cy - 19, cx, cy + 19);
+  pupil.addColorStop(0, "#072334");
+  pupil.addColorStop(0.5, "#08091c");
+  pupil.addColorStop(1, "#201137");
+  c.fillStyle = pupil;
+  c.fill();
+  c.strokeStyle = "#8de9ff";
+  c.lineWidth = 1.2;
+  c.stroke();
+  c.clip();
+
+  const codeRows = [
+    { text: "0xA7", offset: -7, size: 5.2, color: "#83d9fb" },
+    { text: "{01}", offset: 0, size: 7, color: "#ddfbff" },
+    { text: "101", offset: 7, size: 5.2, color: "#c6a1ff" },
+  ];
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  for (const { text, offset, size, color } of codeRows) {
+    c.font = `600 ${size}px "IBM Plex Mono", monospace`;
+    c.fillStyle = color;
+    c.fillText(text, cx, cy + offset);
+  }
+  for (const side of [-1, 1]) {
+    stroke(
+      [
+        [cx + side * 8, cy - 11],
+        [cx + side * 13, cy - 6],
+        [cx + side * 13, cy + 5],
+        [cx + side * 9, cy + 9],
+      ],
+      side < 0 ? "#60d6ef" : "#b37df3",
+      0.65,
+    );
+    c.fillStyle = side < 0 ? "#a7f2ff" : "#d4baff";
+    c.fillRect(cx + side * 9 - 0.8, cy + 8.2, 1.6, 1.6);
+  }
+  c.restore();
+
+  // Corner brackets frame the pupil at small sizes.
   for (const x of [-1, 1]) {
     for (const y of [-1, 1]) {
       stroke(
