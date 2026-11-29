@@ -282,22 +282,6 @@ function EyeArtwork() {
           </g>
           <rect x="275" y="118" width="2" height="2" fill="#a7f2ff" />
           <rect x="293" y="118" width="2" height="2" fill="#d4baff" />
-          <g
-            fontFamily="IBM Plex Mono, monospace"
-            fontWeight="600"
-            textAnchor="middle"
-            dominantBaseline="central"
-          >
-            <text x={centerX} y="102" fontSize="6" fill="#97e6ff">
-              0xA7
-            </text>
-            <text x={centerX} y="110" fontSize="8" fill="#efffff">
-              {"{01}"}
-            </text>
-            <text x={centerX} y="118" fontSize="6" fill="#d5b6ff">
-              101
-            </text>
-          </g>
         </svg>
         <div className="hero-eye-sweep" />
       </div>
