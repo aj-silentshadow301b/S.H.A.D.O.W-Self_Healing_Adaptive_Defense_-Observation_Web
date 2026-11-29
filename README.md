@@ -24,6 +24,14 @@ Open **http://localhost:5173**. Select **IP address**, choose **Analyze link**, 
 
 The automated suite covers these implemented features. The repository includes 55 synthetic URL cases with expected structural findings or validation errors, API and component tests, and a desktop/mobile browser flow. These fixtures measure rule behavior. Real-world detection accuracy, user comprehension, and performance on the demo laptop remain unevaluated. Android support, reputation queries, and AI explanations are outside this release.
 
+## Deploy to Cloudflare Pages
+
+Import this repository as a Render Blueprint using `render.yaml` to create the free Docker API service. Verify `/api/v1/health` on its HTTPS address before deploying the frontend. The service may sleep between requests on Render's free plan.
+
+Connect the same repository to Cloudflare Pages. Use `main` as the production branch, `frontend` as the root directory, `npm run build` as the build command, and `dist` as the output directory. Set `SHADOW_API_ORIGIN` in the Pages production environment to the backend's HTTPS origin, such as `https://example.onrender.com`. The Pages Function forwards the five application routes to that origin. A public deployment can share the API's request budget across visitors behind the same proxy.
+
+Before sharing the Pages URL, verify `/api/v1/health` on it, analyze a sample, and download both report formats.
+
 ## Privacy and limits
 
 The browser sends the URL text to the app's API. The analyzer works in memory. Reports keep the scheme, hostname, and valid port and omit user information, paths, query strings, and fragments. The browser clears the inspection and checklist on refresh. Starting another successful inspection resets the checklist for that result. Reports persist only when downloaded. Fonts and assets ship with the application.
