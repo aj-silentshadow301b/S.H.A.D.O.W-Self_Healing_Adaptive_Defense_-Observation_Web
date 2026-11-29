@@ -13,6 +13,18 @@ test("inspect a link, confirm a recovery step, and export matching evidence", as
   });
   await page.goto("/");
   await expect(page.getByText("Engine online")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByText("No inspection yet")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Portfolio" })).toHaveAttribute(
+    "href",
+    "https://alwinjo-silentshadow-portfolio.pages.dev",
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Open link analyzer" }).click();
   await expect(page.getByText("Awaiting analysis")).toBeVisible();
   expect(
     await page.evaluate(
@@ -45,7 +57,15 @@ test("inspect a link, confirm a recovery step, and export matching evidence", as
   await page.getByRole("button", { name: "Open recovery guide" }).click();
   await page.getByRole("checkbox", { name: /Close the page/ }).check();
   await page.getByRole("button", { name: "Close recovery guide" }).click();
-  await page.getByRole("button", { name: "Preview report" }).click();
+  const mobileMenu = page.getByRole("button", { name: "Open navigation" });
+  if (await mobileMenu.isVisible()) await mobileMenu.click();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByText("1 of 6 steps confirmed")).toBeVisible();
+  await expect(
+    page.locator(".dashboard-metric").filter({ hasText: "Inconclusive" }),
+  ).toContainText("1");
+  await expect(page.locator(".dashboard-artifact")).toHaveText(result.artifact);
+  await page.getByRole("button", { name: "View evidence report" }).click();
   await expect(page.locator(".report")).toContainText(result.artifact);
   await expect(page.locator(".report")).not.toContainText("private-query");
   for (const type of ["JSON", "PDF"]) {

@@ -5,11 +5,13 @@ import {
   ChevronRight,
   CircleHelp,
   Crosshair,
+  ExternalLink,
   Eye as EyeIcon,
   FileText,
   Fingerprint,
   Globe2,
   Info,
+  LayoutDashboard,
   Layers3,
   LifeBuoy,
   Link2,
@@ -28,13 +30,15 @@ import {
 } from "lucide-react";
 import { Analysis, Playbook, Rule, getJson, request } from "./api";
 import { Eye } from "./components/Eye";
+import { Dashboard } from "./components/Dashboard";
 import { Evidence } from "./components/Evidence";
 import { Recovery } from "./components/Recovery";
 import { Report } from "./components/Report";
 import "./style.css";
 
-type View = "analyzer" | "report" | "rules";
+type View = "dashboard" | "analyzer" | "report" | "rules";
 const headings: Record<View, string> = {
+  dashboard: "Dashboard",
   analyzer: "Link analyzer",
   report: "Evidence report",
   rules: "Rule library",
@@ -58,7 +62,9 @@ const symbols = [
 ];
 function viewFromHash(): View {
   const view = window.location.hash.slice(1);
-  return view === "report" || view === "rules" ? view : "analyzer";
+  return view === "analyzer" || view === "report" || view === "rules"
+    ? view
+    : "dashboard";
 }
 
 export default function App() {
@@ -157,12 +163,20 @@ export default function App() {
     setError("");
   }
   const navigation: { view: View; icon: typeof EyeIcon }[] = [
+    { view: "dashboard", icon: LayoutDashboard },
     { view: "analyzer", icon: ScanLine },
     { view: "report", icon: FileText },
   ];
   return (
     <div className="shell">
-      <a href="#main" className="skip">
+      <a
+        href="#main"
+        className="skip"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
         Skip to workspace
       </a>
       {menu && (
@@ -175,8 +189,8 @@ export default function App() {
       <aside className={"sidebar " + (menu ? "is-open" : "")}>
         <a
           className="brand"
-          href="#analyzer"
-          onClick={() => navigate("analyzer")}
+          href="#dashboard"
+          onClick={() => navigate("dashboard")}
         >
           <img src="/shadow.svg" width="42" height="42" alt="" />
           <span>
@@ -254,7 +268,16 @@ export default function App() {
           </span>
         </header>
         <main id="main" tabIndex={-1}>
-          {view === "analyzer" ? (
+          {view === "dashboard" ? (
+            <Dashboard
+              analysis={analysis}
+              recoveryCompleted={checked.length}
+              recoveryTotal={book?.steps.length ?? 0}
+              openAnalyzer={() => navigate("analyzer")}
+              openReport={() => navigate("report")}
+              openRecovery={openRecovery}
+            />
+          ) : view === "analyzer" ? (
             <>
               <section className="hero">
                 <div className="hero-grid" />
@@ -442,7 +465,16 @@ export default function App() {
             </>
           )}
           <footer className="creator-credit">
-            Created by <strong>ALWINJO (SILENT-SHADOW)</strong>
+            <span>
+              Created by <strong>ALWINJO (SILENT-SHADOW)</strong>
+            </span>
+            <a
+              href="https://alwinjo-silentshadow-portfolio.pages.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Portfolio <ExternalLink size={14} aria-hidden="true" />
+            </a>
           </footer>
         </main>
       </div>
