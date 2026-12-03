@@ -18,6 +18,12 @@ export type Analysis = {
   limitations: string;
   explanation_source: "template";
 };
+export type ReputationResult = {
+  status: "warning" | "unknown";
+  host: string;
+  message: string;
+  matches: { scan_id: string; date: string; categories: string[] }[];
+};
 export type Step = {
   id: string;
   title: string;

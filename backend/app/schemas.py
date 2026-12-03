@@ -39,6 +39,10 @@ class AnalyzeRequest(Record):
     url: str = Field(min_length=1, max_length=2048)
 
 
+class ReputationRequest(Record):
+    url: str = Field(min_length=1, max_length=2048)
+
+
 class Analysis(Record):
     report_id: UUID = Field(default_factory=uuid4)
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

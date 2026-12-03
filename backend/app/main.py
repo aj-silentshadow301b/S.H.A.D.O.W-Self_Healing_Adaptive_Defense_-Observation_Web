@@ -5,7 +5,8 @@ from fastapi.responses import JSONResponse, Response
 from .analyzer import RULES, analyze
 from .limits import RequestLimits
 from .report import PLAYBOOK, build_report, render_pdf
-from .schemas import VERSION, Analysis, AnalyzeRequest, ReportRequest
+from .reputation import lookup_reputation
+from .schemas import VERSION, Analysis, AnalyzeRequest, ReputationRequest, ReportRequest
 
 app = FastAPI(title="S.H.A.D.O.W. API", version=VERSION)
 app.add_middleware(RequestLimits)
@@ -41,6 +42,14 @@ def rules():
 def inspect_url(request: AnalyzeRequest):
     try:
         return analyze(request.url)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+@app.post("/api/v1/reputation")
+def check_reputation(request: ReputationRequest):
+    try:
+        return lookup_reputation(request.url)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
 

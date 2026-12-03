@@ -28,7 +28,14 @@ import {
   Split,
   X,
 } from "lucide-react";
-import { Analysis, Playbook, Rule, getJson, request } from "./api";
+import {
+  Analysis,
+  Playbook,
+  ReputationResult,
+  Rule,
+  getJson,
+  request,
+} from "./api";
 import { Eye } from "./components/Eye";
 import { Dashboard } from "./components/Dashboard";
 import { Evidence } from "./components/Evidence";
@@ -75,6 +82,9 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [checkReputation, setCheckReputation] = useState(false);
+  const [reputation, setReputation] = useState<ReputationResult | null>(null);
+  const [reputationBusy, setReputationBusy] = useState(false);
   const [checked, setChecked] = useState<string[]>([]);
   const [book, setBook] = useState<Playbook | null>(null);
   const [bookError, setBookError] = useState("");
@@ -180,8 +190,25 @@ export default function App() {
       const res = await request("analyze", { url });
       const data: Analysis = await res.json();
       setAnalysis(data);
+      setReputation(null);
       if (analysis) setChecked([]);
       setHealth("online");
+      if (checkReputation) {
+        setReputationBusy(true);
+        try {
+          const response = await request("reputation", { url });
+          setReputation((await response.json()) as ReputationResult);
+        } catch {
+          setReputation({
+            status: "unknown",
+            host: "",
+            message: "The urlscan.io lookup could not be completed. The local URL checks are still available.",
+            matches: [],
+          });
+        } finally {
+          setReputationBusy(false);
+        }
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -407,6 +434,21 @@ export default function App() {
                       <LockKeyhole size={14} /> Leave out passwords, OTPs, and
                       recovery codes.
                     </p>
+                    <label className="reputation-opt-in">
+                      <input
+                        type="checkbox"
+                        checked={checkReputation}
+                        onChange={(event) => setCheckReputation(event.target.checked)}
+                        disabled={busy}
+                        aria-describedby="urlscan-privacy"
+                      />
+                      <span>
+                        Also check urlscan.io reputation history
+                        <small id="urlscan-privacy">
+                          Sends the hostname only to urlscan.io; it does not open or submit the URL.
+                        </small>
+                      </span>
+                    </label>
                   </form>
                 </section>
                 <section className="card recovery-card">
@@ -431,6 +473,61 @@ export default function App() {
                 analysis={analysis}
                 openReport={() => navigate("report")}
               />
+              {analysis && (
+                <section
+                  className={"card reputation-result " + (reputation?.status || "unknown")}
+                  aria-live="polite"
+                  aria-busy={reputationBusy}
+                >
+                  <div className="reputation-result-heading">
+                    <div>
+                      <h2>urlscan.io reputation history</h2>
+                      <p>Hostname-only lookup · recent historical scans</p>
+                    </div>
+                    <span className={"status " + (reputation?.status || "unknown")}>
+                      {reputationBusy
+                        ? "Checking"
+                        : reputation?.status === "warning"
+                          ? "Review matches"
+                          : checkReputation
+                            ? "Unknown"
+                            : "Not checked"}
+                    </span>
+                  </div>
+                  <p>
+                    {reputationBusy
+                      ? "Searching urlscan.io history for this hostname…"
+                      : reputation?.message ||
+                        "Optional online lookup is off. Enable it above to search urlscan.io. Local URL checks do not query reputation feeds."}
+                  </p>
+                  {!!reputation?.matches.length && (
+                    <ul className="reputation-matches">
+                      {reputation.matches.map((match) => (
+                        <li key={match.scan_id || match.date}>
+                          {match.scan_id ? (
+                            <a
+                              href={`https://urlscan.io/result/${encodeURIComponent(match.scan_id)}/`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Review matching scan
+                            </a>
+                          ) : (
+                            <span>Malicious hostname match</span>
+                          )}
+                          {match.date && <time>{new Date(match.date).toLocaleString()}</time>}
+                          {match.categories.length > 0 && (
+                            <span>{match.categories.join(", ")}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="reputation-limit">
+                    A historical match can be outdated or incorrect. No match means unknown, not safe.
+                  </p>
+                </section>
+              )}
               <div className="bottom-note">
                 <Info size={15} />
                 <span>

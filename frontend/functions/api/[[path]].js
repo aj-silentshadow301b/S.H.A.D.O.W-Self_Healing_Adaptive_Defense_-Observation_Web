@@ -3,6 +3,7 @@ const methods = new Map([
   ["/api/v1/rules", "GET"],
   ["/api/v1/playbooks/clicked-suspicious-link", "GET"],
   ["/api/v1/analyze", "POST"],
+  ["/api/v1/reputation", "POST"],
   ["/api/v1/report", "POST"],
 ]);
 
