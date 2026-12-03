@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from .analyzer import parse
+from .schemas import VERSION
 
 
 def lookup_reputation(raw_url: str) -> dict:
@@ -20,13 +21,16 @@ def lookup_reputation(raw_url: str) -> dict:
             "matches": [],
         }
 
-    query = f"page.domain:{host}"
+    if "." not in host or host.endswith((".internal", ".local", ".localhost", ".test", ".invalid", ".example", ".home.arpa")):
+        return {"status": "unknown", "host": host, "message": "Private or reserved hostname. No public history lookup was made.", "matches": []}
+
+    query = f'page.domain.keyword:"{host}" AND task.visibility:public'
     endpoint = "https://urlscan.io/api/v1/search/?" + urlencode(
         {"q": query, "size": 20}
     )
     headers = {
         "Accept": "application/json",
-        "User-Agent": "S.H.A.D.O.W.-URL-Reputation/0.2.0",
+        "User-Agent": f"S.H.A.D.O.W.-URL-Reputation/{VERSION}",
     }
     api_key = os.getenv("URLSCAN_API_KEY", "").strip()
     if api_key:
@@ -52,7 +56,7 @@ def lookup_reputation(raw_url: str) -> dict:
             "matches": [],
         }
 
-    results = payload.get("results")
+    results = payload.get("results") if isinstance(payload, dict) else None
     if not isinstance(results, list):
         return {
             "status": "unknown",
@@ -65,21 +69,34 @@ def lookup_reputation(raw_url: str) -> dict:
     for result in results:
         if not isinstance(result, dict):
             continue
-        verdicts = result.get("verdicts") or {}
-        urlscan = verdicts.get("urlscan") or {}
-        community = verdicts.get("community") or {}
+        page, task = result.get("page"), result.get("task")
+        if not isinstance(page, dict) or not isinstance(task, dict):
+            continue
+        if page.get("domain") != host or task.get("visibility") != "public":
+            continue
+        verdicts = result.get("verdicts")
+        verdicts = verdicts if isinstance(verdicts, dict) else {}
+        urlscan = verdicts.get("urlscan")
+        urlscan = urlscan if isinstance(urlscan, dict) else {}
+        community = verdicts.get("community")
+        community = community if isinstance(community, dict) else {}
         categories = verdicts.get("categories") or urlscan.get("categories") or []
         if isinstance(categories, str):
             categories = [categories]
+        if not isinstance(categories, list):
+            categories = []
+        feed_match = task.get("domain") == host and task.get("source") in ("openphish", "phishtank")
+        if feed_match:
+            categories = [*categories, f"Phishing feed: {task['source']}"]
         malicious = (
             urlscan.get("malicious") is True
             or community.get("malicious") is True
+            or feed_match
             or "phishing" in {str(category).lower() for category in categories}
         )
         if not malicious:
             continue
-        scan_id = result.get("_id") or (result.get("task") or {}).get("uuid")
-        task = result.get("task") or {}
+        scan_id = result.get("_id") or task.get("uuid")
         matches.append(
             {
                 "scan_id": str(scan_id) if scan_id else "",
@@ -94,11 +111,11 @@ def lookup_reputation(raw_url: str) -> dict:
         return {
             "status": "warning",
             "host": host,
-            "message": "urlscan.io has recent historical scans of this hostname with malicious or phishing verdicts. Review the evidence; verdicts can be wrong or outdated.",
+            "message": "A public scan of this hostname carries a malicious verdict or came from a phishing feed. Check the scan date and the affected page before acting.",
             "matches": matches,
         }
     if results:
-        message = "Recent urlscan.io history was found, but none of the returned scans had a malicious or phishing verdict. This does not prove the link is safe."
+        message = "The available public scan records did not supply a matching threat signal. The link's reputation is unknown."
     else:
         message = "No recent urlscan.io scan history was found for this hostname. This does not prove the link is safe."
     return {"status": "unknown", "host": host, "message": message, "matches": []}

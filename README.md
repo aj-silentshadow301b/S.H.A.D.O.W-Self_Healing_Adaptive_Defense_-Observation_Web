@@ -12,17 +12,17 @@ docker compose up --build
 
 Open **http://localhost:5173**. Select **IP address**, choose **Analyze link**, and expand **IP address host** to see why the sample raised a warning. Open **Guided recovery** to confirm individual steps. **Evidence report** previews the same inspection and downloads it as JSON or PDF. To stop the app, run `docker compose down`.
 
-## What's included in v0.1.0
+## Engine 2.0.0
 
 | Feature | Behavior |
 | --- | --- |
-| Link analyzer | Seven deterministic local rules for IP hosts, internationalized domains, user information, subdomain depth, shorteners, ports, and percent encoding. An optional urlscan.io hostname-history lookup adds recent reputation evidence. |
+| Link analyzer | Ten local checks cover IP hosts, internationalized domains, embedded credentials, subdomain depth, shorteners, ports, percent encoding, misleading domain labels, HTTP sign-in paths, and explicit redirect targets. An optional lookup searches public urlscan.io records for the exact hostname. |
 | Evidence console | Displays pass, warning, unknown, and error states separately. Expand a finding to see the rule ID, severity, timestamp, and limitations. |
 | Explanation | A template summarizes actual findings. The app needs no AI provider; the optional urlscan.io lookup works without a key, subject to its unauthenticated quota. |
 | Guided recovery | Six user-confirmed steps, based on FTC guidance. The versioned playbook records its sources. Formal team review is pending. |
-| Report preview and export | Both formats use the inspection ID, timestamp, seven findings, summary, limitations, and selected recovery steps from the current session. |
+| Report preview and export | JSON and PDF include the local findings, engine version, summary, and selected recovery steps. The API also accepts complete reports from engine 0.1.0. |
 
-The automated suite covers these implemented features. The repository includes 55 synthetic URL cases with expected structural findings or validation errors, API and component tests, and a desktop/mobile browser flow. These fixtures measure rule behavior. Real-world detection accuracy, user comprehension, and performance on the demo laptop remain unevaluated. Android support and AI explanations are outside this release.
+The repository includes synthetic URL cases with expected structural findings or validation errors, API and component tests, and a desktop/mobile browser flow. These fixtures measure rule behavior. Real-world detection accuracy, user comprehension, and performance on the demo laptop remain unevaluated. Android support and AI explanations are outside this release.
 
 ## Deploy to Cloudflare Pages
 

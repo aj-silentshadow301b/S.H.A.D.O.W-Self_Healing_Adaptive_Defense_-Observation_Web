@@ -3,7 +3,7 @@
 import ipaddress
 import re
 import unicodedata
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from .schemas import Analysis, Finding, Rule
 
@@ -43,7 +43,25 @@ RULES = [
         title="Percent encoding",
         description="Looks for dense encoding and encoded percent signs.",
     ),
+    Rule(
+        check_id="URL-BRAND-SUBDOMAIN",
+        title="Familiar domain in a subdomain",
+        description="Looks for a familiar domain name followed by extra hostname labels.",
+    ),
+    Rule(
+        check_id="URL-HTTP-SIGNIN",
+        title="Sign-in over HTTP",
+        description="Checks for a sign-in or password path in an unencrypted link.",
+    ),
+    Rule(
+        check_id="URL-REDIRECT-TARGET",
+        title="Redirect to another host",
+        description="Checks common redirect parameters for a different destination hostname.",
+    ),
 ]
+FAMILIAR_DOMAINS = ("apple.com", "google.com", "microsoft.com", "office.com", "paypal.com", "amazon.com", "github.com")
+SIGNIN_SEGMENTS = {"login", "log-in", "signin", "sign-in", "password", "reset-password"}
+REDIRECT_KEYS = {"redirect", "redirect_url", "redirect_uri", "return", "returnurl", "next", "continue", "url", "target"}
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy"}
 LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 NUMERIC_END = re.compile(r"(?:[0-9]+|0x[0-9a-f]*)", re.IGNORECASE)
@@ -200,16 +218,56 @@ def analyze(raw):
         "Legitimate links often use encoding. This rule does not inspect page content.",
     )
 
+    embedded_domain = next(
+        (domain for domain in FAMILIAR_DOMAINS
+         if f".{domain}." in f".{host}." and not host.endswith("." + domain) and host != domain),
+        None,
+    )
+    add(
+        RULES[7], "warning" if embedded_domain else "pass", "high" if embedded_domain else "informational",
+        f"{embedded_domain} appears before additional labels in the destination hostname."
+        if embedded_domain else "No domain in the reference list appears in this position.",
+        "A familiar domain inside a longer hostname can make a link look like an official site.",
+        "This check covers a small list of domains. Domain ownership and intent remain unverified.",
+    )
+    path_segments = unquote(parts.path).lower().strip("/").split("/")
+    http_signin = parts.scheme == "http" and any(segment.split(".")[0] in SIGNIN_SEGMENTS for segment in path_segments)
+    add(
+        RULES[8], "warning" if http_signin else "pass", "medium" if http_signin else "informational",
+        "The link uses HTTP and has a sign-in or password path." if http_signin else "No HTTP sign-in path matched.",
+        "An unencrypted connection can expose information entered on a sign-in page.",
+        "The page may upgrade to HTTPS. The engine does not load it or inspect its forms.",
+    )
+    external_target = False
+    for key, value in parse_qsl(parts.query):
+        if key.lower() not in REDIRECT_KEYS:
+            continue
+        candidate = "https:" + value if value.startswith("//") else value
+        try:
+            _, _, target_host, _ = parse(candidate)
+        except ValueError:
+            continue
+        if target_host != host:
+            external_target = True
+            break
+    add(
+        RULES[9], "unknown" if external_target else "pass", "low" if external_target else "informational",
+        "A redirect parameter names a different hostname." if external_target else "No external redirect target matched.",
+        "A link can lead to a different site after the first page loads.",
+        "Sign-in services also use redirects. Only explicit targets in recognized parameters are checked.",
+    )
+
     warnings = sum(f.status == "warning" for f in findings)
     unknown = sum(f.status == "unknown" for f in findings)
     errors = sum(f.status == "error" for f in findings)
     if warnings or unknown or errors:
         summary = (
-            f"Across seven checks, {warnings} raised warnings, {unknown} had an unknown outcome, "
-            f"and {errors} encountered an error. Review the evidence before deciding what to do."
+            f"{len(findings)} checks: {warnings} warnings, {unknown} inconclusive, {errors} errors. "
         )
+        primary = next((f for f in findings if f.status == "warning" and f.severity == "high"), None)
+        summary += primary.evidence if primary else "Review the flagged findings before using this link."
     else:
-        summary = "The seven text checks found no warning indicators. The destination and page content remain unverified."
+        summary = f"All {len(findings)} URL checks passed. The destination and page content remain unverified."
     display_host = f"[{host}]" if ip and ip.version == 6 else host
     # Preserve the numeric port only. Discard all user info, paths, query strings and fragments.
     try:

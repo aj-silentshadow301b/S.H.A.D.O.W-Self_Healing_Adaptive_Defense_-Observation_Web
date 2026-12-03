@@ -27,7 +27,7 @@ test("inspect a link, confirm a recovery step, and export matching evidence", as
   await page.getByRole("button", { name: "Open link analyzer" }).click();
   const eye = page.locator(".hero-eye-art > svg");
   await expect(eye).toHaveAttribute("viewBox", "0 0 520 220");
-  await expect(eye.locator("text")).toHaveText(["0xA7", "{01}", "101"]);
+  await expect(eye.locator("text")).toHaveCount(0);
   await expect(page.getByText("Awaiting analysis")).toBeVisible();
   expect(
     await page.evaluate(
@@ -50,7 +50,7 @@ test("inspect a link, confirm a recovery step, and export matching evidence", as
   );
   await page.getByRole("button", { name: "Analyze link" }).click();
   const result = await (await response).json();
-  await expect(page.locator(".finding-row")).toHaveCount(7);
+  await expect(page.locator(".finding-row")).toHaveCount(10);
   await page.getByRole("button", { name: "Unknown 1" }).click();
   await expect(page.locator(".finding-row")).toHaveCount(1);
   await page.locator(".finding-row summary").click();

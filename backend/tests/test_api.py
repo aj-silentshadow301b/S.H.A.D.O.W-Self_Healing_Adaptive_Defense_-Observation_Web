@@ -9,7 +9,8 @@ BASE = "/api/v1"
 
 def test_health_rules_and_playbook():
     assert client.get(BASE + "/health").json()["status"] == "ok"
-    assert len(client.get(BASE + "/rules").json()) == 7
+    assert client.get(BASE + "/health").json()["version"] == "2.0.0"
+    assert len(client.get(BASE + "/rules").json()) == 10
     book = client.get(BASE + "/playbooks/clicked-suspicious-link").json()
     assert len(book["steps"]) == 6 and all(s["confirm"] for s in book["steps"])
     assert client.get(BASE + "/playbooks/another").status_code == 404
@@ -67,6 +68,18 @@ def test_malformed_requests(body):
 
 def test_body_limit():
     assert client.post(BASE + "/analyze", content=b"x" * 33000).status_code == 413
+
+
+def test_legacy_report_still_exports():
+    snapshot = client.post(BASE + "/analyze", json={"url": "https://example.org"}).json()
+    snapshot["findings"] = snapshot["findings"][:7]
+    for finding in snapshot["findings"]:
+        finding["module_version"] = "0.1.0"
+    payload = {"analysis": snapshot, "format": "json"}
+    response = client.post(BASE + "/report", json=payload)
+    assert response.status_code == 200 and response.json()["module_version"] == "0.1.0"
+    snapshot["findings"][0]["module_version"] = "2.0.0"
+    assert client.post(BASE + "/report", json=payload).status_code == 422
 
 
 def test_rate_budget_and_expiry(monkeypatch):

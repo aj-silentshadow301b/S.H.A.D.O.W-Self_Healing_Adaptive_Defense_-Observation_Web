@@ -19,10 +19,11 @@ PLAYBOOK = json.loads(
 
 def build_report(request: ReportRequest):
     analysis = request.analysis
-    if [f.check_id for f in analysis.findings] != [r.check_id for r in RULES]:
-        raise ValueError(
-            "The report must include all seven checks in their original order."
-        )
+    version = analysis.findings[0].module_version
+    expected_rules = RULES[:7] if version == "0.1.0" else RULES
+    if ([f.check_id for f in analysis.findings] != [r.check_id for r in expected_rules]
+            or any(f.module_version != version for f in analysis.findings)):
+        raise ValueError("Include the complete, ordered findings from one engine version.")
     confirmed = set(request.confirmed_steps)
     if confirmed - {s["id"] for s in PLAYBOOK["steps"]}:
         raise ValueError("Unrecognized recovery step.")

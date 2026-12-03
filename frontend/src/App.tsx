@@ -51,6 +51,7 @@ const headings: Record<View, string> = {
   rules: "Rule library",
 };
 const samples = [
+  { label: "Misleading domain", value: "https://paypal.com.billing.example/sign-in" },
   { label: "IP address", value: "http://192.0.2.10/login" },
   {
     label: "Hidden host",
@@ -93,6 +94,7 @@ export default function App() {
   const [health, setHealth] = useState<"checking" | "online" | "offline">(
     "checking",
   );
+  const [engineVersion, setEngineVersion] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -114,9 +116,12 @@ export default function App() {
   useEffect(() => {
     let active = true;
     function ping() {
-      getJson<{ status: string }>("health")
+      getJson<{ status: string; version: string }>("health")
         .then((data) => {
-          if (active) setHealth(data.status === "ok" ? "online" : "offline");
+          if (active) {
+            setHealth(data.status === "ok" ? "online" : "offline");
+            setEngineVersion(data.version);
+          }
         })
         .catch(() => {
           if (active) setHealth("offline");
@@ -190,13 +195,14 @@ export default function App() {
       const res = await request("analyze", { url });
       const data: Analysis = await res.json();
       setAnalysis(data);
+      setEngineVersion(data.findings[0].module_version);
       setReputation(null);
       if (analysis) setChecked([]);
       setHealth("online");
       if (checkReputation) {
         setReputationBusy(true);
         try {
-          const response = await request("reputation", { url });
+          const response = await request("reputation", { url: data.artifact });
           setReputation((await response.json()) as ReputationResult);
         } catch {
           setReputation({
@@ -306,7 +312,7 @@ export default function App() {
           </span>
           <div>
             <strong>SHADOW Core</strong>
-            <small>Engine v0.1.0</small>
+            <small>{engineVersion ? `Engine v${engineVersion}` : "Link analysis engine"}</small>
           </div>
         </div>
       </aside>
@@ -358,8 +364,7 @@ export default function App() {
                   </span>
                   <h1>Link analyzer</h1>
                   <p>
-                    Run seven checks on a suspicious URL without opening the
-                    link. Review the evidence behind each result.
+                    Check a link for misleading hostnames, sign-in risks, and hidden destinations.
                   </p>
                 </div>
               </section>
@@ -489,7 +494,7 @@ export default function App() {
                         ? "Checking"
                         : reputation?.status === "warning"
                           ? "Review matches"
-                          : checkReputation
+                          : reputation
                             ? "Unknown"
                             : "Not checked"}
                     </span>
@@ -498,7 +503,7 @@ export default function App() {
                     {reputationBusy
                       ? "Searching urlscan.io history for this hostname…"
                       : reputation?.message ||
-                        "Optional online lookup is off. Enable it above to search urlscan.io. Local URL checks do not query reputation feeds."}
+                        "This inspection used local checks only. Select the history option and analyze again to include public scans."}
                   </p>
                   {!!reputation?.matches.length && (
                     <ul className="reputation-matches">
@@ -543,7 +548,7 @@ export default function App() {
                   <Layers3 size={14} /> SHERINGEN EYE
                 </span>
                 <h1>Rule library</h1>
-                <p>Explore the seven rules used in every URL inspection.</p>
+                <p>Explore the rules used in each URL inspection.</p>
               </div>
               <section className="card library">
                 <div className="card-heading">
@@ -552,7 +557,7 @@ export default function App() {
                   </div>
                   <div>
                     <h2>Detection rules</h2>
-                    <p>Deterministic checks · module v0.1.0</p>
+                    <p>{rules.length ? `${rules.length} local checks` : "Local URL checks"}</p>
                   </div>
                 </div>
                 {ruleError ? (
